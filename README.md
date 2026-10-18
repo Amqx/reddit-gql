@@ -100,8 +100,8 @@ backend, so only probe those with nonexistent ids.
 | `posts.delete` / `comments.delete` | `DeletePost` / `DeleteComment` | `postId` / `commentId` |
 | `comments.edit` | `UpdateComment` | `commentId`, `content: {markdown}` |
 | `comments.create` | `CreateComment` | `postId`, `parentId`, `content: {markdown}`. Returns `commentInfo`. |
-| `posts.create` | `CreateSubredditPost`, `CreateSubredditPostWithVideo`, `CreateProfilePost` | `subredditName` (not for profile posts), `title`, `isNsfw`, `isSpoiler`, `isSendReplies`, `flair: {id}`, `content: {markdown}`, `link: {url}`, `image: {url}`, `video: {url, posterUrl}` |
-| `posts.upload` | `CreateMediaUploadLease` | `mimetype: JPEG \| PNG \| GIF \| WEBP \| MP4 \| QUICKTIME`. Returns `uploadLeaseUrl` and `uploadLeaseHeaders`. The client posts the file there as a form, with the headers as fields, and returns `<uploadLeaseUrl>/<key>`. |
+| `posts.create` | `CreateSubredditPost`, `CreateSubredditPostWithVideo`, `CreateProfilePost` | `subredditName` (not for profile posts), `title`, `isNsfw`, `isSpoiler`, `isSendReplies`, `flair: {id}`, `content: {markdown}`, `link: {url}`, `image: {url}`, `gallery: {items: [{mediaId}]}` (more than one image; `mediaId` is the upload key), `video: {url, posterUrl}` |
+| `posts.upload` | `CreateMediaUploadLease` | `mimetype: JPEG \| PNG \| GIF \| WEBP \| MP4 \| QUICKTIME`. Returns `uploadLeaseUrl` and `uploadLeaseHeaders`. The client posts the file there as a form, with the headers as fields, and returns the key as `id` with `<uploadLeaseUrl>/<key>` as `url`. |
 | `posts.report` / `comments.report` | `ReportPost` / `ReportComment` | `postId` / `commentId`, `siteRule: RuleID` |
 | `communities.join` / `leave` | `UpdateSubredditSubscriptions` | `inputs: [{subredditId, subscribeState: SUBSCRIBED \| NONE}]` |
 | `communities.favorite` / `unfavorite`, `users.favorite` / `unfavorite` | `UpdateSubredditFavoriteState` | `subredditId`, `favoriteState: FAVORITED \| NONE`. For users this is the profile's subreddit. |

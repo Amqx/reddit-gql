@@ -455,7 +455,9 @@ export class Reddit {
                 url: string;
             };
         }): Promise<Id> => {
-            const image = input.images?.[0];
+            // More than one image makes a gallery. Its items take the upload ids.
+            const gallery = input.images && input.images.length > 1 ? input.images : undefined;
+            const image = gallery ? undefined : input.images?.[0];
 
             const fields = {
                 content: input.body
@@ -466,6 +468,13 @@ export class Reddit {
                 flair: input.flair
                     ? {
                           id: input.flair.id,
+                      }
+                    : undefined,
+                gallery: gallery
+                    ? {
+                          items: gallery.map((item) => ({
+                              mediaId: item.id,
+                          })),
                       }
                     : undefined,
                 image: image
@@ -1243,6 +1252,8 @@ type PostRequirements = {
     bodyTextMinLength?: number | null;
     domainBlacklist?: Array<string> | null;
     domainWhitelist?: Array<string> | null;
+    galleryMaxItems?: number | null;
+    galleryMinItems?: number | null;
     isFlairRequired?: boolean | null;
     titleBlacklistedStrings?: Array<string> | null;
     titleRegexes?: Array<string> | null;
@@ -1269,6 +1280,10 @@ function transformRequirements(data?: PostRequirements | null): SubmissionRequir
             required: data?.bodyRequiredStrings ?? [],
         },
         flair: Boolean(data?.isFlairRequired),
+        gallery: {
+            max: data?.galleryMaxItems ?? undefined,
+            min: data?.galleryMinItems ?? undefined,
+        },
         link: {
             blacklist: data?.domainBlacklist ?? [],
             whitelist: data?.domainWhitelist ?? [],

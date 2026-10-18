@@ -214,6 +214,10 @@ export type SubmissionRequirements = {
         policy: "required" | "optional" | "forbidden";
     };
     flair: boolean;
+    gallery: {
+        max?: number;
+        min?: number;
+    };
     link: {
         blacklist: Array<string>;
         whitelist: Array<string>;
