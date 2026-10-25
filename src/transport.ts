@@ -9,7 +9,7 @@ export type RedditOptions = {
     deviceId: string;
     edgeBucket?: string;
     fetch?: typeof fetch;
-    loid: string;
+    loid?: string;
     token: string;
 };
 
@@ -73,7 +73,10 @@ export class Transport {
         headers.set("client-vendor-id", this.options.deviceId);
         headers.set("user-agent", USER_AGENT);
         headers.set("x-reddit-device-id", this.options.deviceId);
-        headers.set("x-reddit-loid", this.options.loid);
+
+        if (this.options.loid) {
+            headers.set("x-reddit-loid", this.options.loid);
+        }
 
         if (this.options.edgeBucket) {
             headers.set("cookie", `edgebucket=${this.options.edgeBucket}`);

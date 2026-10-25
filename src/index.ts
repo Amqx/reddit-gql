@@ -3,6 +3,7 @@
 export { Reddit } from "./client";
 export type * as enums from "./enums";
 export { type Operation, type OperationKey, operations } from "./operations";
+export { exchangeSessionCookie, type SessionCookie, type SessionToken } from "./session";
 export {
     MissingOperationError,
     RedditError,

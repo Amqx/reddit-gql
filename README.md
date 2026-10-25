@@ -33,8 +33,12 @@ fail.
 
 ## How requests work
 
-- **Auth:** the caller supplies the access token. Acorn gets one by
-  exchanging the `reddit_session` cookie with the Android app's OAuth client.
+- **Auth:** the caller supplies the access token.
+  `exchangeSessionCookie({ cookie, loid })` gets one by exchanging the
+  `reddit_session` cookie with the Android app's OAuth client. It returns
+  `{ token, expiresAt, edgeBucket?, loid? }`; `expiresAt` is an hour before the
+  token really expires. Reddit only returns a loid when none is sent, so the
+  given `loid` comes back otherwise.
   Requests send `Authorization: Bearer`, `x-reddit-loid`, `x-reddit-device-id`,
   `client-vendor-id`, the Android `User-Agent`, and the `edgebucket` cookie.
 - **Persisted queries only:** `gql-fed` rejects raw query text with a
