@@ -1096,13 +1096,14 @@ export class Reddit {
         communities: async ({
             after,
             community: _community,
+            nsfw,
             query,
         }: SearchInput): Promise<Page<"communities", Community>> => {
             const data = await this.transport.gql<SearchData<"communities", Subreddit>>(
                 "searchCommunities",
                 {
                     afterCursor: after,
-                    filters: [],
+                    filters: searchFilters(nsfw),
                     pageSize: PAGE_SIZE,
                     productSurface: "",
                     query,
@@ -1120,6 +1121,7 @@ export class Reddit {
         posts: async ({
             after,
             community,
+            nsfw,
             query,
             sort = "RELEVANCE",
             time,
@@ -1131,14 +1133,17 @@ export class Reddit {
 
             const data = await this.transport.gql<SearchData<"posts", PostData>>("searchPosts", {
                 afterCursor: after,
-                filters: timeRange
-                    ? [
-                          {
-                              key: "time_range",
-                              value: timeRange,
-                          },
-                      ]
-                    : [],
+                filters: [
+                    ...(timeRange
+                        ? [
+                              {
+                                  key: "time_range",
+                                  value: timeRange,
+                              },
+                          ]
+                        : []),
+                    ...searchFilters(nsfw),
+                ],
                 pageSize: PAGE_SIZE,
                 productSurface: "",
                 query: community ? `${query} subreddit:${community}` : query,
@@ -1148,10 +1153,10 @@ export class Reddit {
             return toPosts(data.search?.general?.posts);
         },
 
-        users: async ({ after, query }: SearchInput): Promise<Page<"users", User>> => {
+        users: async ({ after, nsfw, query }: SearchInput): Promise<Page<"users", User>> => {
             const data = await this.transport.gql<SearchData<"authors", Redditor>>("searchUsers", {
                 afterCursor: after,
-                filters: [],
+                filters: searchFilters(nsfw),
                 pageSize: PAGE_SIZE,
                 productSurface: "",
                 query,
@@ -1221,10 +1226,23 @@ export class Reddit {
 
 // search
 
-type SearchInput = Paging & {
+export type SearchInput = Paging & {
     community?: string;
+    /** Include NSFW results. Omitted, Reddit applies the account's own search setting. */
+    nsfw?: boolean;
     query: string;
 };
+
+function searchFilters(nsfw: boolean | undefined): Array<{ key: string; value: string }> {
+    return nsfw === undefined
+        ? []
+        : [
+              {
+                  key: "safe_search",
+                  value: nsfw ? "off" : "on",
+              },
+          ];
+}
 
 type SearchData<Key extends string, Node> = {
     search?: {

@@ -88,7 +88,7 @@ backend, so only probe those with nonexistent ids.
 | `communities.submission` | `SubredditInfoByName` + `GetPostRequirements` + `GetFlairs` | |
 | `users.get` | `ProfileDetailsByName` + `SearchPeople` | The account id, karma and follow settings come from an exact-name match in `SearchPeople`. |
 | `users.me` | `GetAccount` | Six `include*` booleans are required. Gives the username, then calls `users.get`. |
-| `search.posts` / `communities` / `users` | `SearchPosts` / `SearchCommunities` / `SearchPeople` | `query` (`subreddit:<name>` restricts posts to a community), `afterCursor`, `pageSize`, `filters` (`time_range`), `productSurface` |
+| `search.posts` / `communities` / `users` | `SearchPosts` / `SearchCommunities` / `SearchPeople` | `query` (`subreddit:<name>` restricts posts to a community), `afterCursor`, `pageSize`, `filters` (`time_range`; `safe_search` `off`/`on` from `nsfw`, which Reddit honours over `nsfw` `1`/`0`), `productSurface` |
 | `inbox.list` | `GetInboxNotificationFeed` | `after`, `pageSize` |
 | `inbox.unread` | `BadgeCount` | none |
 
