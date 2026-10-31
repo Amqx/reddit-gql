@@ -78,16 +78,17 @@ backend, so only probe those with nonexistent ids.
 | `feeds.user` | `UserSubmittedPosts` | `username`, `sort`, `range`, `after`, `pageSize` |
 | `feeds.upvoted` / `downvoted` / `hidden` | `UpvotedPosts` / `DownvotedPosts` / `HiddenPosts` | `after`, `pageSize` |
 | `feeds.all` / `saved` / `custom` | `AllFeedSdui` / `SavedPostsFeedSdui` / `CustomFeedSdui` | Server-driven UI feeds: they return cells grouped by post id (`groupId`), not post data. The client takes the ids and loads the posts with `PostsByIds`. `sort`, `time`, `after`; `path` for custom feeds. |
-| `feeds.mine` | `MyMultireddits` | `after`. Item shape unverified. |
 | `posts.get` | `PostsByIds` | `ids`. Returns `postTitle`, not `title`. |
 | `comments.list` | `PostComments` | `id` (post), `sortType`, `after`, `count`, `maxDepth`, `focusedCommentContext: {commentId, isFocusedThreadOnly}` for a single thread. `includePremiumAvatarTreatment` and `includeConsistencyToken` are required. Returns a flat list of `trees` with `depth` and `parentId`. A `more` entry with a parent becomes a `CommentMore`; the one without a parent is the cursor for the next page of top-level comments. |
 | `comments.get` | `GetCommentById` | `id` |
 | `comments.user` / `saved` | `SubmittedComments` / `SavedComments` | These only select a preview, so the client loads the full comments with `LiveCommentsByIds` (`ids`, `includePremiumAvatarTreatment`). |
 | `communities.get` | `SubredditInfoByName` | `subredditName` plus `include*` flags |
-| `communities.mine` | `SubscribedSubreddits` | `first`, `after`. Also returns followed profiles. |
 | `communities.submission` | `SubredditInfoByName` + `GetPostRequirements` + `GetFlairs` | |
 | `users.get` | `ProfileDetailsByName` + `SearchPeople` | The account id, karma and follow settings come from an exact-name match in `SearchPeople`. |
 | `users.me` | `GetAccount` | Six `include*` booleans are required. Gives the username, then calls `users.get`. |
+| `users.subscribed` | `SubscribedSubreddits` | `first`, `after`. Loads every page. |
+| `users.followed` | `SubscribedSubreddits` | `first`. Followed profiles come back in full on the first page. |
+| `users.feeds` | `MyMultireddits` | `after`. Loads every page. |
 | `search.posts` / `communities` / `users` | `SearchPosts` / `SearchCommunities` / `SearchPeople` | `query` (`subreddit:<name>` restricts posts to a community), `afterCursor`, `pageSize`, `filters` (`time_range`; `safe_search` `off`/`on` from `nsfw`, which Reddit honours over `nsfw` `1`/`0`), `productSurface` |
 | `inbox.list` | `GetInboxNotificationFeed` | `after`, `pageSize` |
 | `inbox.unread` | `BadgeCount` | none |

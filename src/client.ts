@@ -212,6 +212,17 @@ export class Reddit {
         };
     }
 
+    private async allPages<Item>(
+        load: (after?: string) => Promise<{ cursor: string | null; items: Array<Item> }>,
+        after?: string,
+    ): Promise<Array<Item>> {
+        const page = await load(after);
+
+        return page.cursor
+            ? [...page.items, ...(await this.allPages(load, page.cursor))]
+            : page.items;
+    }
+
     readonly feeds = {
         all: async ({
             after,
@@ -323,44 +334,6 @@ export class Reddit {
             });
 
             return toPosts(data.postFeed?.elements);
-        },
-
-        mine: async ({ after }: Paging = {}): Promise<Page<"feeds", Feed>> => {
-            const data = await this.transport.gql<{
-                identity?: {
-                    allMultireddits?: Connection<{
-                        createdAt?: string | null;
-                        displayName?: string | null;
-                        icon?: string | null;
-                        id?: string | null;
-                        name?: string | null;
-                        path?: string | null;
-                        subreddits?: Connection<Subreddit> | Array<Subreddit> | null;
-                    }>;
-                } | null;
-            }>("myCustomFeeds", {
-                after,
-            });
-
-            const connection = data.identity?.allMultireddits;
-
-            return {
-                cursor: cursor(connection),
-                feeds: nodes(connection).map((feed) => {
-                    const subreddits = Array.isArray(feed.subreddits)
-                        ? feed.subreddits
-                        : nodes(feed.subreddits);
-
-                    return {
-                        communities: subreddits.map((item) => item.name),
-                        createdAt: feed.createdAt ? new Date(feed.createdAt) : new Date(0),
-                        id: feed.name ?? feed.id ?? "",
-                        image: feed.icon ?? undefined,
-                        name: feed.displayName ?? feed.name ?? "",
-                        path: feed.path ?? "",
-                    };
-                }),
-            };
         },
 
         popular: async ({
@@ -884,41 +857,6 @@ export class Reddit {
             });
         },
 
-        mine: async ({ after }: Paging = {}): Promise<Page<"communities", Community>> => {
-            const data = await this.transport.gql<{
-                identity?: {
-                    followedRedditorsInfo?: Connection<{
-                        profile?: Subreddit | null;
-                    }>;
-                    subscribedSubreddits?: Connection<Subreddit>;
-                } | null;
-            }>("subscribedCommunities", {
-                after,
-                first: 100,
-            });
-
-            const subscribed = data.identity?.subscribedSubreddits;
-
-            // followed profiles come back in full on the first page
-            const followed = after
-                ? []
-                : nodes(data.identity?.followedRedditorsInfo).flatMap((item) =>
-                      item.profile
-                          ? [
-                                transformCommunity({
-                                    ...item.profile,
-                                    __typename: "Profile",
-                                }),
-                            ]
-                          : [],
-                  );
-
-            return {
-                communities: [...nodes(subscribed).map(transformCommunity), ...followed],
-                cursor: cursor(subscribed),
-            };
-        },
-
         submission: async ({ name }: { name: string }): Promise<Submission> => {
             const community = await this.transport.gql<{
                 subredditInfoByName?: Subreddit | null;
@@ -1019,12 +957,75 @@ export class Reddit {
         // `id` is the profile's subreddit (`Profile.subreddit`)
         favorite: (input: Id): Promise<void> => this.communities.favorite(input),
 
+        feeds: (): Promise<Array<Feed>> =>
+            this.allPages(async (after) => {
+                const data = await this.transport.gql<{
+                    identity?: {
+                        allMultireddits?: Connection<{
+                            createdAt?: string | null;
+                            displayName?: string | null;
+                            icon?: string | null;
+                            id?: string | null;
+                            name?: string | null;
+                            path?: string | null;
+                            subreddits?: Connection<Subreddit> | Array<Subreddit> | null;
+                        }>;
+                    } | null;
+                }>("myCustomFeeds", {
+                    after,
+                });
+
+                const connection = data.identity?.allMultireddits;
+
+                return {
+                    cursor: cursor(connection),
+                    items: nodes(connection).map((feed) => {
+                        const subreddits = Array.isArray(feed.subreddits)
+                            ? feed.subreddits
+                            : nodes(feed.subreddits);
+
+                        return {
+                            communities: subreddits.map((item) => item.name),
+                            createdAt: feed.createdAt ? new Date(feed.createdAt) : new Date(0),
+                            id: feed.name ?? feed.id ?? "",
+                            image: feed.icon ?? undefined,
+                            name: feed.displayName ?? feed.name ?? "",
+                            path: feed.path ?? "",
+                        };
+                    }),
+                };
+            }),
+
         // `id` is the account id (`t2_…`)
         follow: async ({ id }: Id): Promise<void> => {
             await this.mutate("followUser", {
                 accountId: id,
                 state: "FOLLOWED",
             });
+        },
+
+        // followed profiles come back in full on the first page
+        followed: async (): Promise<Array<Community>> => {
+            const data = await this.transport.gql<{
+                identity?: {
+                    followedRedditorsInfo?: Connection<{
+                        profile?: Subreddit | null;
+                    }>;
+                } | null;
+            }>("subscribedCommunities", {
+                first: 1,
+            });
+
+            return nodes(data.identity?.followedRedditorsInfo).flatMap((item) =>
+                item.profile
+                    ? [
+                          transformCommunity({
+                              ...item.profile,
+                              __typename: "Profile",
+                          }),
+                      ]
+                    : [],
+            );
         },
 
         get: async ({ name }: { name: string }): Promise<Profile> => {
@@ -1081,6 +1082,25 @@ export class Reddit {
                 name,
             });
         },
+
+        subscribed: (): Promise<Array<Community>> =>
+            this.allPages(async (after) => {
+                const data = await this.transport.gql<{
+                    identity?: {
+                        subscribedSubreddits?: Connection<Subreddit>;
+                    } | null;
+                }>("subscribedCommunities", {
+                    after,
+                    first: 100,
+                });
+
+                const connection = data.identity?.subscribedSubreddits;
+
+                return {
+                    cursor: cursor(connection),
+                    items: nodes(connection).map(transformCommunity),
+                };
+            }),
 
         unfavorite: (input: Id): Promise<void> => this.communities.unfavorite(input),
 
