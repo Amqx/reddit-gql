@@ -7,6 +7,7 @@ import {
     type FlairData,
     type MediaAsset,
     type NotificationData,
+    type PollData,
     type PostData,
     type PostMediaData,
     type Redditor,
@@ -22,6 +23,7 @@ import {
     type Post,
     type PostMedia,
     type PostMediaMeta,
+    type PostPoll,
     type PostType,
     type PostUser,
     type Profile,
@@ -199,6 +201,9 @@ function transformVideo(post: PostData, media: PostMediaData): PostMedia | undef
         url.searchParams.delete("a");
 
         return {
+            // A muxed MP4 on a different host, for when the HLS stream fails
+            // to play or download. The signed playlist is the next best thing.
+            fallback: media.download?.url ?? media.streaming.hlsUrl,
             height: media.streaming.dimensions?.height ?? 0,
             provider: "reddit",
             thumbnail,
@@ -312,6 +317,64 @@ function postType(post: PostData, video?: PostMedia): PostType {
     return "link";
 }
 
+// poll
+
+export function transformPoll(data: PollData): PostPoll {
+    return {
+        endsAt: toDate(data.votingEndsAt),
+        options: (data.options ?? []).flatMap((option) =>
+            option
+                ? [
+                      {
+                          contributors: option.activeCommunityMemberCount ?? undefined,
+                          id: option.id,
+                          text: option.text ?? "",
+                          votes: option.voteCount ?? undefined,
+                      },
+                  ]
+                : [],
+        ),
+        selected: data.selectedOptionId ?? undefined,
+    };
+}
+
+// text preview
+
+const PREVIEW_LENGTH = 300;
+
+const tagRegex = /<[^>]*>/g;
+const whitespaceRegex = /\s+/g;
+const entities: Record<string, string> = {
+    "&#39;": "'",
+    "&amp;": "&",
+    "&gt;": ">",
+    "&lt;": "<",
+    "&quot;": '"',
+};
+const entityRegex = /&(?:amp|lt|gt|quot|#39);/g;
+
+// Reddit's own preview is the first 300 characters of the body as plain
+// text. Only some queries select it, so the rest derive it from the HTML.
+function transformPreview(content?: Content | null): string | undefined {
+    if (content?.preview) {
+        return content.preview;
+    }
+
+    const source = content?.html ?? content?.markdown;
+
+    if (!source) {
+        return;
+    }
+
+    const text = source
+        .replace(tagRegex, " ")
+        .replace(entityRegex, (entity) => entities[entity] ?? entity)
+        .replace(whitespaceRegex, " ")
+        .trim();
+
+    return text ? text.slice(0, PREVIEW_LENGTH) : undefined;
+}
+
 // community
 
 export function transformCommunity(data?: Subreddit | null): Community {
@@ -373,6 +436,7 @@ export function transformProfile(profile: Subreddit, redditor?: Redditor | null)
             profile.styles?.legacyBannerBackgroundImage ||
             profile.styles?.bannerBackgroundImage ||
             undefined,
+        bio: profile.publicDescriptionText || undefined,
         createdAt: toDate(profile.createdAt),
         description: profile.publicDescriptionText || undefined,
         favorite: Boolean(profile.isFavorite),
@@ -406,15 +470,18 @@ export function transformPost(data: PostData): Post {
     const crossPost = data.crosspostRoot?.postInfo;
 
     return {
+        archived: Boolean(data.isArchived),
         body: data.content?.markdown ?? undefined,
         comments: data.commentCount ?? 0,
         community: transformCommunity(data.subreddit),
         createdAt: toDate(data.createdAt),
         crossPost: crossPost ? transformPost(crossPost) : undefined,
+        edited: Boolean(data.editedAt),
         flair: transformFlair(data.flair),
         hidden: Boolean(data.isHidden),
         id: data.id,
         liked: liked(data.voteState),
+        locked: Boolean(data.isLocked),
         media: {
             images: type === "image" ? transformImages(data) : undefined,
             meta: transformMeta(data.content),
@@ -422,8 +489,11 @@ export function transformPost(data: PostData): Post {
         },
         nsfw: Boolean(data.isNsfw),
         permalink: data.permalink ?? "",
+        poll: data.poll ? transformPoll(data.poll) : undefined,
+        preview: type === "text" ? transformPreview(data.content) : undefined,
         ratio: data.upvoteRatio ?? 1,
         saved: Boolean(data.isSaved),
+        scoreHidden: Boolean(data.isScoreHidden),
         seen: false,
         spoiler: Boolean(data.isSpoiler),
         sticky: Boolean(data.isStickied),
@@ -453,6 +523,7 @@ export function transformComment(
         permalinkCommunityRegex.exec(data.permalink ?? "")?.[1];
 
     return {
+        archived: Boolean(data.isArchived),
         body: data.content?.markdown ?? data.content?.preview ?? "",
         collapsed: Boolean(data.isInitiallyCollapsed),
         createdAt: toDate(data.createdAt),
@@ -461,6 +532,7 @@ export function transformComment(
         flair: transformFlair(data.authorFlair),
         id: data.id,
         liked: liked(data.voteState),
+        locked: Boolean(data.isLocked),
         media: {
             meta: transformMeta(data.content),
         },
@@ -475,6 +547,7 @@ export function transformComment(
             title: data.postInfo?.title ?? undefined,
         },
         saved: Boolean(data.isSaved),
+        scoreHidden: Boolean(data.isScoreHidden),
         sticky: Boolean(data.isStickied),
         user: transformPostUser(data.authorInfo),
         votes: data.score ?? 0,

@@ -36,6 +36,7 @@ export type MediaAsset = {
 };
 
 export type Content = {
+    html?: string | null;
     markdown?: string | null;
     preview?: string | null;
     richtextMedia?: Array<MediaAsset | null> | null;
@@ -106,10 +107,24 @@ export type FlairData = {
     type?: string | null;
 };
 
+export type PollData = {
+    options?: Array<{
+        activeCommunityMemberCount?: number | null;
+        id: string;
+        text?: string | null;
+        voteCount?: number | null;
+    } | null> | null;
+    selectedOptionId?: string | null;
+    votingEndsAt?: string | null;
+};
+
 export type PostMediaData = {
     animated?: {
         gif?: MediaSource | null;
         mp4?: MediaSource | null;
+    } | null;
+    download?: {
+        url?: string | null;
     } | null;
     still?: {
         source?: MediaSource | null;
@@ -149,6 +164,7 @@ export type PostData = {
         postInfo?: PostData | null;
     } | null;
     domain?: string | null;
+    editedAt?: string | null;
     flair?: FlairData | null;
     gallery?: {
         items?: Array<{
@@ -158,15 +174,18 @@ export type PostData = {
         } | null> | null;
     } | null;
     id: string;
+    isArchived?: boolean | null;
     isHidden?: boolean | null;
+    isLocked?: boolean | null;
     isNsfw?: boolean | null;
     isSaved?: boolean | null;
+    isScoreHidden?: boolean | null;
     isSelfPost?: boolean | null;
     isSpoiler?: boolean | null;
     isStickied?: boolean | null;
     media?: PostMediaData | null;
     permalink?: string | null;
-    poll?: unknown;
+    poll?: PollData | null;
     postHint?: string | null;
     postTitle?: string | null;
     score?: number | null;
@@ -187,10 +206,13 @@ export type CommentData = {
     editedAt?: string | null;
     id: string;
     isAdminTakedown?: boolean | null;
+    isArchived?: boolean | null;
     isInitiallyCollapsed?: boolean | null;
+    isLocked?: boolean | null;
     isOP?: boolean | null;
     isRemoved?: boolean | null;
     isSaved?: boolean | null;
+    isScoreHidden?: boolean | null;
     isStickied?: boolean | null;
     parent?: {
         id?: string | null;

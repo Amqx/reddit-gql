@@ -98,6 +98,7 @@ backend, so only probe those with nonexistent ids.
 | Method | Operation | `$input` |
 | --- | --- | --- |
 | `posts.upvote` / `downvote` / `unvote` | `UpdatePostVoteState` | `postId`, `voteState: UP \| DOWN \| NONE` |
+| `posts.votePoll` | `PollVote` | `postId`, `optionId`; returns the updated poll |
 | `comments.upvote` / `downvote` / `unvote` | `UpdateCommentVoteState` | `commentId`, `voteState` |
 | `posts.save` / `unsave` | `UpdatePostSaveState` | `postId`, `saveState: SAVED \| NONE` |
 | `comments.save` / `unsave` | `UpdateCommentSaveState` | `commentId`, `saveState: SAVED \| NONE` |

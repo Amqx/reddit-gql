@@ -56,6 +56,7 @@ export type User = {
 
 export type Profile = {
     banner?: string;
+    bio?: string;
     createdAt: Date;
     description?: string;
     favorite: boolean;
@@ -77,6 +78,7 @@ export type Profile = {
 export type PostType = "link" | "text" | "image" | "video" | "poll" | "crosspost";
 
 export type PostMedia = {
+    fallback?: string;
     height: number;
     id?: string;
     provider?: "reddit" | "red-gifs";
@@ -88,6 +90,17 @@ export type PostMedia = {
 
 export type PostMediaMeta = Record<string, PostMedia>;
 
+export type PostPoll = {
+    endsAt: Date;
+    options: Array<{
+        contributors?: number;
+        id: string;
+        text: string;
+        votes?: number;
+    }>;
+    selected?: string;
+};
+
 export type PostUser = {
     id?: string;
     image?: string;
@@ -95,15 +108,18 @@ export type PostUser = {
 };
 
 export type Post = {
+    archived: boolean;
     body?: string;
     comments: number;
     community: Community;
     createdAt: Date;
     crossPost?: Post;
+    edited: boolean;
     flair: Array<Flair>;
     hidden: boolean;
     id: string;
     liked: boolean | null;
+    locked: boolean;
     media: {
         images?: Array<PostMedia>;
         meta: PostMediaMeta;
@@ -111,8 +127,11 @@ export type Post = {
     };
     nsfw: boolean;
     permalink: string;
+    poll?: PostPoll;
+    preview?: string;
     ratio: number;
     saved: boolean;
+    scoreHidden: boolean;
     seen: boolean;
     spoiler: boolean;
     sticky: boolean;
@@ -126,6 +145,7 @@ export type Post = {
 // comment
 
 export type CommentReply = {
+    archived: boolean;
     body: string;
     collapsed: boolean;
     createdAt: Date;
@@ -134,6 +154,7 @@ export type CommentReply = {
     flair: Array<Flair>;
     id: string;
     liked: boolean | null;
+    locked: boolean;
     media: {
         meta: PostMediaMeta;
     };
@@ -148,6 +169,7 @@ export type CommentReply = {
         title?: string;
     };
     saved: boolean;
+    scoreHidden: boolean;
     sticky: boolean;
     user: PostUser;
     votes: number;

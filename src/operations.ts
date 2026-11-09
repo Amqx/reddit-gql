@@ -200,6 +200,10 @@ export const operations = {
         name: "UpdateCommentVoteState",
         sha256Hash: "a353fb29741128e9346380c4706af0bf59fc5767608ea6848039c57ae0b08fec",
     },
+    votePoll: {
+        name: "PollVote",
+        sha256Hash: "102f35b5a262ad0297e59c09d8b2b5c73d96da0e5ec0bd3bc9161666a7033098",
+    },
     votePost: {
         name: "UpdatePostVoteState",
         sha256Hash: "2523ed203f983488aab97d84f12b46910008244b79a61073b419e33ff98cb7e5",

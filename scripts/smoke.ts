@@ -87,6 +87,7 @@ const checks: Array<Check> = [
 // Mutations only run against ids that don't exist, so Reddit must reject them
 const rejected: Array<Check> = [
     ["posts.upvote (fake id)", () => reddit.posts.upvote({ id: "t3_zzzzzzz" })],
+    ["posts.votePoll (fake id)", () => reddit.posts.votePoll({ id: "t3_zzzzzzz", option: "1" })],
     ["posts.save (fake id)", () => reddit.posts.save({ id: "t3_zzzzzzz" })],
     ["comments.upvote (fake id)", () => reddit.comments.upvote({ id: "t1_zzzzzzz" })],
     ["communities.favorite (fake id)", () => reddit.communities.favorite({ id: "t5_zzzzzzz" })],

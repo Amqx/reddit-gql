@@ -6,6 +6,7 @@ import {
     type Connection,
     type MutationResult,
     type NotificationData,
+    type PollData,
     type PostData,
     type Redditor,
     type Subreddit,
@@ -19,6 +20,7 @@ import {
     transformCommunity,
     transformFlair,
     transformNotification,
+    transformPoll,
     transformPost,
     transformProfile,
     transformUser,
@@ -31,6 +33,7 @@ import {
     type Notification,
     type Page,
     type Post,
+    type PostPoll,
     type Profile,
     type Submission,
     type SubmissionRequirements,
@@ -625,6 +628,25 @@ export class Reddit {
                 postId: id,
                 voteState: "UP",
             });
+        },
+
+        // Returns the poll with its vote counts, which Reddit only reveals
+        // once you have voted.
+        votePoll: async ({ id, option }: Id & { option: string }): Promise<PostPoll> => {
+            const result = await this.mutate<
+                MutationResult & {
+                    poll?: PollData | null;
+                }
+            >("votePoll", {
+                optionId: option,
+                postId: id,
+            });
+
+            if (!result.poll) {
+                throw new RedditError(`${operations.votePoll.name}: Poll missing`);
+            }
+
+            return transformPoll(result.poll);
         },
     };
 
