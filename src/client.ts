@@ -142,6 +142,20 @@ export class Reddit {
         return result;
     }
 
+    // UpdateRedditorBlockState takes flat variables rather than a single `$input`
+    private async setBlockState(redditorId: string, blockState: "BLOCKED" | "NONE"): Promise<void> {
+        const data = await this.transport.gql<{
+            updateRedditorBlockState?: MutationResult | null;
+        }>("blockUser", {
+            blockState,
+            redditorId,
+        });
+
+        if (!data.updateRedditorBlockState?.ok) {
+            throw new RedditError(`${operations.blockUser.name}: Request failed`);
+        }
+    }
+
     private async postsByIds(ids: Array<string>): Promise<Array<Post>> {
         const data = await this.transport.gql<{
             postsInfoByIds?: Array<unknown> | null;
@@ -976,6 +990,9 @@ export class Reddit {
     };
 
     readonly users = {
+        // `id` is the account id (`t2_…`)
+        block: ({ id }: Id): Promise<void> => this.setBlockState(id, "BLOCKED"),
+
         // `id` is the profile's subreddit (`Profile.subreddit`)
         favorite: (input: Id): Promise<void> => this.communities.favorite(input),
 
@@ -1123,6 +1140,8 @@ export class Reddit {
                     items: nodes(connection).map(transformCommunity),
                 };
             }),
+
+        unblock: ({ id }: Id): Promise<void> => this.setBlockState(id, "NONE"),
 
         unfavorite: (input: Id): Promise<void> => this.communities.unfavorite(input),
 

@@ -112,6 +112,7 @@ backend, so only probe those with nonexistent ids.
 | `communities.join` / `leave` | `UpdateSubredditSubscriptions` | `inputs: [{subredditId, subscribeState: SUBSCRIBED \| NONE}]` |
 | `communities.favorite` / `unfavorite`, `users.favorite` / `unfavorite` | `UpdateSubredditFavoriteState` | `subredditId`, `favoriteState: FAVORITED \| NONE`. For users this is the profile's subreddit. |
 | `users.follow` / `unfollow` | `UpdateProfileFollowState` | `accountId` (`t2_…`), `state: FOLLOWED \| NONE` |
+| `users.block` / `unblock` | `UpdateRedditorBlockState` | Flat variables, not `$input`: `redditorId` (`t2_…`), `blockState: BLOCKED \| NONE` |
 | `inbox.markRead` | `ReadNotificationLoggedIn` | `notificationId` (optional `groupType`, `groupContentId`) |
 | `inbox.markAllRead` | `MarkInboxAsRead` | `types: [NOTIFICATIONS]` |
 

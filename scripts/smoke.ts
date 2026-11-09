@@ -91,6 +91,7 @@ const rejected: Array<Check> = [
     ["posts.save (fake id)", () => reddit.posts.save({ id: "t3_zzzzzzz" })],
     ["comments.upvote (fake id)", () => reddit.comments.upvote({ id: "t1_zzzzzzz" })],
     ["communities.favorite (fake id)", () => reddit.communities.favorite({ id: "t5_zzzzzzz" })],
+    ["users.block (fake id)", () => reddit.users.block({ id: "t2_zzzzzzzzz" })],
 ];
 
 let failed = 0;

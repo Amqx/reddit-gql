@@ -16,6 +16,10 @@ export const operations = {
         name: "BadgeCount",
         sha256Hash: "6e5b40ea4193a6fcfd6890518f4cdde524e434243d055c33a552af2e42e0a433",
     },
+    blockUser: {
+        name: "UpdateRedditorBlockState",
+        sha256Hash: "86c22ca218ee5ea71e5b6304f6546482d568afcbd4cf194b0631b787ab87075c",
+    },
     commentById: {
         name: "GetCommentById",
         sha256Hash: "2fe82f19f25b77c0298e6d57598f4badbba17a16670f7712b9903bbdfbf376fb",
