@@ -1,6 +1,6 @@
 {
   "name": "@ryst/reddit-gql",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "Reddit GraphQL client",
   "repository": {
     "type": "git",

@@ -77,7 +77,10 @@ backend, so only probe those with nonexistent ids.
 | `feeds.community` | `SubredditFeedElements` | `subredditName`, `sort`, `range`, `after`, `pageSize`, `includeSubredditInPosts` (required) |
 | `feeds.user` | `UserSubmittedPosts` | `username`, `sort`, `range`, `after`, `pageSize` |
 | `feeds.upvoted` / `downvoted` / `hidden` | `UpvotedPosts` / `DownvotedPosts` / `HiddenPosts` | `after`, `pageSize` |
-| `feeds.all` / `saved` / `custom` | `AllFeedSdui` / `SavedPostsFeedSdui` / `CustomFeedSdui` | Server-driven UI feeds: they return cells grouped by post id (`groupId`), not post data. The client takes the ids and loads the posts with `PostsByIds`. `sort`, `time`, `after`; `path` for custom feeds. |
+| `feeds.following` | `FollowingFeed` | Server-driven UI feed on `homeV3` with `feedContextInput.homeVariant: FOLLOWING`. `sort`, `time`, `after`. |
+| `feeds.latest` | `LatestFeedSdui` | Server-driven UI feed on `homeV3`, always `sort: NEW`, `time: ALL`, as the app sends. `after`. |
+| `feeds.news` | `NewsFeedSdui` | Server-driven UI feed on `newsV3`. `after`. |
+| `feeds.all` / `saved` / `custom` | `AllFeedSdui` / `SavedPostsFeedSdui` / `CustomFeedSdui` | Server-driven UI feeds: they return cells grouped by post id (`groupId`), not post data. The client takes the ids and loads the posts with `PostsByIds`. `sort`, `time`, `after`; `path` for custom feeds. Since November 2026 `AllFeedSdui` returns no posts (and oauth.reddit.com answers r/all with `Blocked`), so `feeds.all` is empty. |
 | `posts.get` | `PostsByIds` | `ids`. Returns `postTitle`, not `title`. |
 | `comments.list` | `PostComments` | `id` (post), `sortType`, `after`, `count`, `maxDepth`, `focusedCommentContext: {commentId, isFocusedThreadOnly}` for a single thread. `includePremiumAvatarTreatment` and `includeConsistencyToken` are required. Returns a flat list of `trees` with `depth` and `parentId`. A `more` entry with a parent becomes a `CommentMore`; the one without a parent is the cursor for the next page of top-level comments. |
 | `comments.get` | `GetCommentById` | `id` |

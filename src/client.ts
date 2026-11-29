@@ -315,6 +315,25 @@ export class Reddit {
             return toPosts(data.identity?.downvotedPosts);
         },
 
+        following: async ({
+            after,
+            sort = "BEST",
+            time,
+        }: Sorting<enums.PostFeedSort> = {}): Promise<PostsPage> => {
+            const data = await this.transport.gql<{
+                homeV3?: SduiFeed;
+            }>("followingFeed", {
+                after,
+                feedContextInput: {
+                    homeVariant: "FOLLOWING",
+                },
+                sort,
+                time: range(sort, time),
+            });
+
+            return this.sduiPosts(data.homeV3);
+        },
+
         hidden: async ({ after }: Paging = {}): Promise<PostsPage> => {
             const data = await this.transport.gql<{
                 identity?: {
@@ -351,6 +370,29 @@ export class Reddit {
             });
 
             return toPosts(data.postFeed?.elements);
+        },
+
+        // The app always loads Latest as NEW over ALL time.
+        latest: async ({ after }: Paging = {}): Promise<PostsPage> => {
+            const data = await this.transport.gql<{
+                homeV3?: SduiFeed;
+            }>("latestFeed", {
+                after,
+                sort: "NEW",
+                time: "ALL",
+            });
+
+            return this.sduiPosts(data.homeV3);
+        },
+
+        news: async ({ after }: Paging = {}): Promise<PostsPage> => {
+            const data = await this.transport.gql<{
+                newsV3?: SduiFeed;
+            }>("newsFeed", {
+                after,
+            });
+
+            return this.sduiPosts(data.newsV3);
         },
 
         popular: async ({

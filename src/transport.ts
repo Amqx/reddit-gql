@@ -10,6 +10,8 @@ export type RedditOptions = {
     edgeBucket?: string;
     fetch?: typeof fetch;
     loid?: string;
+    // The `reddit_session` cookie. Accepted for compatibility with Acorn, which passes it; unused.
+    session?: string;
     token: string;
 };
 

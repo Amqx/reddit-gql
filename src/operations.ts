@@ -88,6 +88,10 @@ export const operations = {
         name: "UpdateSubredditFavoriteState",
         sha256Hash: "e5547e4e50c78109cacb04c12e9e739095ad94e8a3f8a0904e7710d48eab8e02",
     },
+    followingFeed: {
+        name: "FollowingFeed",
+        sha256Hash: "46c3c9b504b60f2759d6daa68bcac74b14564015fcdf953f9959af4046f0ac91",
+    },
     followUser: {
         name: "UpdateProfileFollowState",
         sha256Hash: "5b5bcb2267013236e67b37c4a7341a157467777c2de5599bfed135ed8ea30eba",
@@ -108,6 +112,10 @@ export const operations = {
         name: "UpdateSubredditSubscriptions",
         sha256Hash: "5de46969ea6ea4ba6ec17ad2f7174498982453f96b1b9cc1172b63c18f2a7f2f",
     },
+    latestFeed: {
+        name: "LatestFeedSdui",
+        sha256Hash: "e1fe1648683f493d7e4086024278ac19f3f047cb364f386930d15b4399bb9ab5",
+    },
     markAllNotificationsRead: {
         name: "MarkInboxAsRead",
         sha256Hash: "0f753ac3800283cf281af884e096c7d2bbb90894315e8b01eae65ac337dd93be",
@@ -123,6 +131,10 @@ export const operations = {
     myCustomFeeds: {
         name: "MyMultireddits",
         sha256Hash: "2482bfa42b8c8ae31ee5ef76105217138e7d81e8f9bfc274fabd33d71742afe8",
+    },
+    newsFeed: {
+        name: "NewsFeedSdui",
+        sha256Hash: "b9fd323be110ecaa352b368bf8cdef3fa2d9767061db150d82900224595f6aa9",
     },
     notifications: {
         name: "GetInboxNotificationFeed",
