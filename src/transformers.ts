@@ -252,21 +252,14 @@ function transformImages(post: PostData): Array<PostMedia> | undefined {
         });
     }
 
-    const animated = post.media?.animated;
+    const source = post.media?.animated?.gif_source;
 
-    if (animated?.gif ?? animated?.mp4) {
-        const source = (animated.gif ?? animated.mp4) as {
-            dimensions?: {
-                height: number;
-                width: number;
-            } | null;
-            url: string;
-        };
-
+    if (source?.url) {
+        // No thumbnail: the app shows `thumbnail ?? url`, and the still is a
+        // static PNG render that would stop the GIF from playing.
         return [
             {
                 height: source.dimensions?.height ?? 0,
-                thumbnail: post.media?.still?.source?.url,
                 type: "gif",
                 url: source.url,
                 width: source.dimensions?.width ?? 0,

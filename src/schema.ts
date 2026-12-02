@@ -119,9 +119,9 @@ export type PollData = {
 };
 
 export type PostMediaData = {
+    // The Android queries alias each rendition (gif_source, gif_xlarge, …).
     animated?: {
-        gif?: MediaSource | null;
-        mp4?: MediaSource | null;
+        gif_source?: MediaSource | null;
     } | null;
     download?: {
         url?: string | null;
