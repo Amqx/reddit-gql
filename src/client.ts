@@ -46,6 +46,10 @@ const COMMENT_COUNT = 50;
 const COMMENT_DEPTH = 8;
 
 const trailingSlashRegex = /\/$/;
+const oldPostDivRegex = /<div\b[^>]*\bdata-fullname="(t3_[a-z0-9]+)"[^>]*>/g;
+const oldPromotedRegex = /\bdata-promoted="true"|\bpromotedlink\b/;
+const oldNextHrefRegex = /class="next-button"[^>]*><a[^>]*href="([^"]+)"/;
+const htmlAmpRegex = /&amp;/g;
 
 type Id = {
     id: string;
@@ -67,8 +71,8 @@ type FeedConnection = Connection<{
     postInfo?: unknown;
 }>;
 
-// server-driven feeds (r/all, saved, custom feeds) return UI cells grouped
-// by post id instead of post data
+// server-driven feeds (following, latest, news, saved, custom feeds) return UI cells
+// grouped by post id instead of post data
 type SduiFeed = {
     elements?: {
         edges?: Array<{
@@ -96,6 +100,56 @@ const mimeTypes: Record<string, string> = {
 
 function range(sort?: string, time?: enums.PostFeedRange) {
     return sort === "TOP" || sort === "CONTROVERSIAL" ? time : undefined;
+}
+
+function parseOldListing(html: string): {
+    cursor: string | null;
+    ids: Array<string>;
+} {
+    const start = html.indexOf('id="siteTable"');
+
+    if (start === -1) {
+        return {
+            cursor: null,
+            ids: [],
+        };
+    }
+
+    const nav = html.indexOf('class="nav-buttons"', start);
+    const table = nav === -1 ? html.slice(start) : html.slice(start, nav);
+
+    const ids: Array<string> = [];
+    const seen = new Set<string>();
+
+    for (const match of table.matchAll(oldPostDivRegex)) {
+        const [tag, id] = match;
+
+        if (!(id && !seen.has(id)) || oldPromotedRegex.test(tag)) {
+            continue;
+        }
+
+        seen.add(id);
+        ids.push(id);
+    }
+
+    const nextHref = nav === -1 ? undefined : oldNextHrefRegex.exec(html.slice(nav))?.[1];
+    let next: string | null = null;
+
+    if (nextHref) {
+        try {
+            next = new URL(
+                nextHref.replace(htmlAmpRegex, "&"),
+                "https://old.reddit.com",
+            ).searchParams.get("after");
+        } catch {
+            next = null;
+        }
+    }
+
+    return {
+        cursor: next,
+        ids,
+    };
 }
 
 function toPosts(connection?: FeedConnection | Connection<unknown> | null) {
@@ -241,20 +295,46 @@ export class Reddit {
     }
 
     readonly feeds = {
+        // Reddit removed r/all from the Android app (AllFeedSdui returns empty)
+        // and blocks oauth.reddit.com/r/all, leaving old.reddit.com/r/all with
+        // the `reddit_session` cookie. Load post ids from there and hydrate
+        // them through PostsByIds, matching the SDUI feeds.
         all: async ({
             after,
             sort = "HOT",
             time,
         }: Sorting<enums.PostFeedSort> = {}): Promise<PostsPage> => {
-            const data = await this.transport.gql<{
-                allV3?: SduiFeed;
-            }>("allFeed", {
-                after,
-                sort,
-                time: range(sort, time),
+            const params = new URLSearchParams({
+                limit: String(PAGE_SIZE),
             });
 
-            return this.sduiPosts(data.allV3);
+            const interval = range(sort, time);
+
+            if (interval) {
+                params.set("t", interval.toLowerCase());
+            }
+
+            if (after) {
+                params.set("after", after);
+            }
+
+            const html = await this.transport.oldHtml(
+                `/r/all/${sort.toLowerCase()}/?${params.toString()}`,
+            );
+
+            const { cursor: next, ids } = parseOldListing(html);
+
+            if (ids.length === 0) {
+                return {
+                    cursor: null,
+                    posts: [],
+                };
+            }
+
+            return {
+                cursor: next,
+                posts: await this.postsByIds(ids),
+            };
         },
 
         community: async ({

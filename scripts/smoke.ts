@@ -1,5 +1,6 @@
 // Calls every implemented read method against Reddit and prints a summary.
 
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 
 import { MissingOperationError, Reddit, RedditError } from "../src";
@@ -10,14 +11,26 @@ if (!file) {
     throw new Error("Set REDDIT_TOKEN_FILE");
 }
 
+const sessionFile = process.env.REDDIT_SESSION_FILE ?? "IGNORE_session.txt";
+
 const credentials = JSON.parse(await readFile(file, "utf8")) as {
     deviceId: string;
     edgeBucket?: string;
     loid: string;
+    session?: string;
     token: string;
 };
 
-const reddit = new Reddit(credentials);
+const session =
+    credentials.session ??
+    (existsSync(sessionFile)
+        ? (await readFile(sessionFile, "utf8")).trim() || undefined
+        : undefined);
+
+const reddit = new Reddit({
+    ...credentials,
+    session,
+});
 
 type Check = [string, () => Promise<unknown>];
 

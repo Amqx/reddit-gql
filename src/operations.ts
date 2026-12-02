@@ -8,10 +8,6 @@ export type Operation = {
 };
 
 export const operations = {
-    allFeed: {
-        name: "AllFeedSdui",
-        sha256Hash: "0e9c0045dd244e934efd0ea4fefc00cb0b4d91523e2f09c8af075856cb59b937",
-    },
     badgeCount: {
         name: "BadgeCount",
         sha256Hash: "6e5b40ea4193a6fcfd6890518f4cdde524e434243d055c33a552af2e42e0a433",

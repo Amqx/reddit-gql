@@ -2,6 +2,7 @@ import { type OperationKey, operations } from "./operations";
 
 const GQL_URI = "https://gql-fed.reddit.com/";
 const OAUTH_URI = "https://oauth.reddit.com";
+const OLD_URI = "https://old.reddit.com";
 
 export const USER_AGENT = "Reddit/Version 2025.40.0/Build 2540000/Android 14";
 
@@ -10,7 +11,7 @@ export type RedditOptions = {
     edgeBucket?: string;
     fetch?: typeof fetch;
     loid?: string;
-    // The `reddit_session` cookie. Accepted for compatibility with Acorn, which passes it; unused.
+    // The `reddit_session` cookie. Needed for old.reddit.com endpoints (such as r/all).
     session?: string;
     token: string;
 };
@@ -195,5 +196,44 @@ export class Transport {
         }
 
         return (await response.json()) as Data;
+    }
+
+    // Loads an HTML page from old.reddit.com with the `reddit_session` cookie.
+    // Redirects are not followed so a missing or expired session fails cleanly
+    // instead of returning the login page.
+    async oldHtml(path: string): Promise<string> {
+        if (!this.options.session) {
+            throw new RedditError(`${path}: Missing session cookie`);
+        }
+
+        const cookies = [`reddit_session=${this.options.session}`];
+
+        if (this.options.loid) {
+            cookies.push(`loid=${this.options.loid}`);
+        }
+
+        if (this.options.edgeBucket) {
+            cookies.push(`edgebucket=${this.options.edgeBucket}`);
+        }
+
+        const headers = new Headers();
+
+        headers.set("accept", "text/html");
+        headers.set("cookie", cookies.join("; "));
+        headers.set("user-agent", USER_AGENT);
+
+        const response = await (this.options.fetch ?? fetch)(new URL(path, OLD_URI), {
+            credentials: "omit",
+            headers,
+            redirect: "manual",
+        });
+
+        if (!response.ok) {
+            throw new RedditError(`${path}: ${response.statusText || response.status}`, {
+                status: response.status,
+            });
+        }
+
+        return response.text();
     }
 }

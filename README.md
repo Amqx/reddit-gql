@@ -27,9 +27,10 @@ bun run typecheck
 REDDIT_TOKEN_FILE=/path/to/token.json bun run smoke
 ```
 
-The token file holds `{ token, loid, deviceId, edgeBucket? }`. The smoke test
-only reads; mutations are only sent with nonexistent ids and are expected to
-fail.
+The token file holds `{ token, loid, deviceId, edgeBucket?, session? }`. If `session`
+is omitted, the smoke test also reads `REDDIT_SESSION_FILE` (defaulting to
+`IGNORE_session.txt`) for `feeds.all`. The smoke test only reads; mutations are only
+sent with nonexistent ids and are expected to fail.
 
 ## How requests work
 
@@ -80,7 +81,8 @@ backend, so only probe those with nonexistent ids.
 | `feeds.following` | `FollowingFeed` | Server-driven UI feed on `homeV3` with `feedContextInput.homeVariant: FOLLOWING`. `sort`, `time`, `after`. |
 | `feeds.latest` | `LatestFeedSdui` | Server-driven UI feed on `homeV3`, always `sort: NEW`, `time: ALL`, as the app sends. `after`. |
 | `feeds.news` | `NewsFeedSdui` | Server-driven UI feed on `newsV3`. `after`. |
-| `feeds.all` / `saved` / `custom` | `AllFeedSdui` / `SavedPostsFeedSdui` / `CustomFeedSdui` | Server-driven UI feeds: they return cells grouped by post id (`groupId`), not post data. The client takes the ids and loads the posts with `PostsByIds`. `sort`, `time`, `after`; `path` for custom feeds. Since November 2026 `AllFeedSdui` returns no posts (and oauth.reddit.com answers r/all with `Blocked`), so `feeds.all` is empty. |
+| `feeds.all` | `old.reddit.com` + `PostsByIds` | Reddit removed `AllFeedSdui` from the Android app (it returns empty) and blocks `oauth.reddit.com/r/all`. Fetches `old.reddit.com/r/all/<sort>/` with the `session` cookie (`reddit_session`), extracts the post ids and `after` cursor, and hydrates the posts with `PostsByIds`. `sort`, `time`, `after`. |
+| `feeds.saved` / `custom` | `SavedPostsFeedSdui` / `CustomFeedSdui` | Server-driven UI feeds: they return cells grouped by post id (`groupId`), not post data. The client takes the ids and loads the posts with `PostsByIds`. `sort`, `time`, `after`; `path` for custom feeds. |
 | `posts.get` | `PostsByIds` | `ids`. Returns `postTitle`, not `title`. |
 | `comments.list` | `PostComments` | `id` (post), `sortType`, `after`, `count`, `maxDepth`, `focusedCommentContext: {commentId, isFocusedThreadOnly}` for a single thread. `includePremiumAvatarTreatment` and `includeConsistencyToken` are required. Returns a flat list of `trees` with `depth` and `parentId`. A `more` entry with a parent becomes a `CommentMore`; the one without a parent is the cursor for the next page of top-level comments. |
 | `comments.get` | `GetCommentById` | `id` |
@@ -126,4 +128,4 @@ App 2026.41.0 no longer contains `HomeElements`, `PopularFeedElements`,
 `BadgeCount`. The newer app uses server-driven feeds (`HomeFeedSdui`,
 `PopularFeedSdui`, `SubredditFeedSdui`, `SubmittedPostsFeedSdui`, …). The older
 hashes still work, but Reddit may retire them. If they stop working, move
-those feeds to their `*Sdui` operations, the same way `feeds.all` works.
+those feeds to their `*Sdui` operations, the same way `feeds.saved` and `feeds.custom` work.
